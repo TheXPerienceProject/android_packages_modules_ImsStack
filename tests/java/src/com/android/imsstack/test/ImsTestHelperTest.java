@@ -26,10 +26,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -105,7 +107,8 @@ public class ImsTestHelperTest extends ImsStackTest {
 
         ArgumentCaptor<BroadcastReceiver> captor = ArgumentCaptor.forClass(BroadcastReceiver.class);
         verify(mTestAppContext.getBroadcastReceiverProxy())
-                .registerReceiver(captor.capture(), any(IntentFilter.class));
+                .registerReceiverWithPermission(captor.capture(), any(IntentFilter.class),
+                        eq(Manifest.permission.DUMP));
         mBroadcastReceiver = captor.getValue();
     }
 
