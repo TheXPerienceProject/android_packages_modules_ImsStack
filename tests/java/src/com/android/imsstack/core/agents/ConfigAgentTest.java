@@ -43,6 +43,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -51,6 +52,7 @@ import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.content.res.XmlResourceParser;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.PersistableBundle;
 import android.telephony.SubscriptionManager;
 import android.testing.AndroidTestingRunner;
@@ -61,6 +63,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.android.imsstack.ContextFixture;
 import com.android.imsstack.R;
+import com.android.imsstack.base.BroadcastReceiverProxy;
 import com.android.imsstack.base.MSimUtils;
 import com.android.imsstack.base.SystemServiceProxy.CarrierConfigManagerProxy;
 import com.android.imsstack.base.SystemServiceProxy.SubscriptionManagerProxy;
@@ -476,6 +479,23 @@ public class ConfigAgentTest {
 
     @Test
     @SmallTest
+    public void testConfigCommandReceiverRequiresDumpPermission() {
+        mConfigAgent.init(mContext);
+
+        BroadcastReceiverProxy proxy = mTestAppContext.getBroadcastReceiverProxy();
+        ArgumentCaptor<IntentFilter> filterCaptor = ArgumentCaptor.forClass(IntentFilter.class);
+        verify(proxy).registerReceiverWithPermission(any(BroadcastReceiver.class),
+                filterCaptor.capture(), eq(Manifest.permission.DUMP));
+        assertTrue(filterCaptor.getValue().hasAction(ConfigAgent.ACTION_SET_CONFIG));
+        assertTrue(filterCaptor.getValue().hasAction(ConfigAgent.ACTION_SET_PROP));
+        verify(proxy, never()).registerReceiver(
+                any(BroadcastReceiver.class), any(IntentFilter.class));
+        verify(proxy, never()).registerReceiver(
+                any(BroadcastReceiver.class), any(IntentFilter.class), any(Handler.class));
+    }
+
+    @Test
+    @SmallTest
     public void testConfigCommandWhenSlotNotMatched() {
         BroadcastReceiver br = setUpConfigCommand();
         BroadcastReceiver spyBr = spy(br);
@@ -847,7 +867,8 @@ public class ConfigAgentTest {
         ArgumentCaptor<BroadcastReceiver> receiverCaptor =
                 ArgumentCaptor.forClass(BroadcastReceiver.class);
         verify(mTestAppContext.getBroadcastReceiverProxy())
-                .registerReceiver(receiverCaptor.capture(), any(IntentFilter.class));
+                .registerReceiverWithPermission(receiverCaptor.capture(),
+                        any(IntentFilter.class), eq(Manifest.permission.DUMP));
         BroadcastReceiver br = receiverCaptor.getValue();
         br.setPendingResult(new BroadcastReceiver.PendingResult(
                 /* resultCode */ 0,

@@ -15,12 +15,16 @@
  */
 package com.android.imsstack.base;
 
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.IntentFilter;
@@ -73,5 +77,40 @@ public class BroadcastReceiverProxyImplTest {
 
         mBroadcastReceiverProxy.unregisterReceiver(receiver);
         verify(mContext).unregisterReceiver(eq(receiver));
+    }
+
+    @Test
+    @SmallTest
+    public void testRegisterReceiverWithoutPermission() {
+        BroadcastReceiver receiver = mock(BroadcastReceiver.class);
+        IntentFilter filter = mock(IntentFilter.class);
+
+        mBroadcastReceiverProxy.registerReceiver(receiver, filter);
+        verify(mContext).registerReceiver(eq(receiver), eq(filter), isNull(),
+                eq(mScheduler), eq(Context.RECEIVER_EXPORTED));
+    }
+
+    @Test
+    @SmallTest
+    public void testRegisterReceiverWithPermission() {
+        BroadcastReceiver receiver = mock(BroadcastReceiver.class);
+        IntentFilter filter = mock(IntentFilter.class);
+
+        mBroadcastReceiverProxy.registerReceiverWithPermission(
+                receiver, filter, Manifest.permission.DUMP);
+        verify(mContext).registerReceiver(eq(receiver), eq(filter),
+                eq(Manifest.permission.DUMP), eq(mScheduler), eq(Context.RECEIVER_EXPORTED));
+    }
+
+    @Test
+    @SmallTest
+    public void testRegisterReceiverWithNullPermission() {
+        BroadcastReceiver receiver = mock(BroadcastReceiver.class);
+        IntentFilter filter = mock(IntentFilter.class);
+
+        assertThrows(NullPointerException.class,
+                () -> mBroadcastReceiverProxy.registerReceiverWithPermission(
+                        receiver, filter, null));
+        verify(mContext, never()).registerReceiver(any(), any(), any(), any(), anyInt());
     }
 }

@@ -23,6 +23,8 @@ import android.os.Handler;
 
 import androidx.annotation.NonNull;
 
+import java.util.Objects;
+
 /**
  * An implementation class to monitor the broadcast intent.
  */
@@ -44,6 +46,14 @@ public class BroadcastReceiverProxyImpl implements BroadcastReceiverProxy {
     public Intent registerReceiver(BroadcastReceiver receiver, IntentFilter filter,
             @NonNull Handler scheduler) {
         return mContext.registerReceiver(receiver, filter, null, scheduler,
+                Context.RECEIVER_EXPORTED);
+    }
+
+    @Override
+    public Intent registerReceiverWithPermission(BroadcastReceiver receiver,
+            IntentFilter filter, @NonNull String broadcastPermission) {
+        Objects.requireNonNull(broadcastPermission);
+        return mContext.registerReceiver(receiver, filter, broadcastPermission, mScheduler,
                 Context.RECEIVER_EXPORTED);
     }
 

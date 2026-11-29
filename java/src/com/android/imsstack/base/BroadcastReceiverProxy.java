@@ -50,6 +50,20 @@ public interface BroadcastReceiverProxy {
             @NonNull Handler scheduler);
 
     /**
+     * Register to receive intent broadcasts only from senders that hold
+     * {@code broadcastPermission}, to run in the context of main thread that is managed by
+     * the {@link AppContext}.
+     *
+     * @param receiver The BroadcastReceiver to handle the broadcast.
+     * @param filter Selects the {@link Intent} broadcasts to be received.
+     * @param broadcastPermission The permission that a broadcaster must hold.
+     * @return The first sticky intent found that matches {@code filter}
+     *         or null if there are none.
+     */
+    Intent registerReceiverWithPermission(BroadcastReceiver receiver, IntentFilter filter,
+            @NonNull String broadcastPermission);
+
+    /**
      * Unregister a previously registered {@link BroadcastReceiver}. All filters that has been
      * registered for this BroadcastReceiver will be removed.
      */
