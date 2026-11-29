@@ -61,4 +61,11 @@ public class BroadcastReceiverProxyImpl implements BroadcastReceiverProxy {
     public void unregisterReceiver(BroadcastReceiver receiver) {
         mContext.unregisterReceiver(receiver);
     }
+
+    @Override
+    public Intent registerReceiverNotExported(BroadcastReceiver receiver, IntentFilter filter,
+            @NonNull Handler scheduler) {
+        return mContext.registerReceiver(receiver, filter, null, scheduler,
+                Context.RECEIVER_NOT_EXPORTED);
+    }
 }

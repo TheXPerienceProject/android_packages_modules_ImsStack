@@ -68,4 +68,19 @@ public interface BroadcastReceiverProxy {
      * registered for this BroadcastReceiver will be removed.
      */
     void unregisterReceiver(BroadcastReceiver receiver);
+
+    /**
+     * Register to receive intent broadcasts that only this app's uid, root or the system can
+     * send, to run in the context of {@code scheduler}. The receiver is not exported, so other
+     * apps can't reach it. Broadcasts from this app's own {@link android.app.PendingIntent}s,
+     * such as alarms, still arrive, because they are sent as this app.
+     *
+     * @param receiver The BroadcastReceiver to handle the broadcast.
+     * @param filter Selects the {@link Intent} broadcasts to be received.
+     * @param scheduler Handler identifying the thread that will receive the {@link Intent}.
+     * @return The first sticky intent found that matches {@code filter}
+     *         or null if there are none.
+     */
+    Intent registerReceiverNotExported(BroadcastReceiver receiver, IntentFilter filter,
+            @NonNull Handler scheduler);
 }

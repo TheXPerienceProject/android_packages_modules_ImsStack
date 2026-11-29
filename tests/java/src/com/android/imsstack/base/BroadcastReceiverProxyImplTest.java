@@ -63,6 +63,20 @@ public class BroadcastReceiverProxyImplTest {
 
     @Test
     @SmallTest
+    public void testRegisterReceiverNotExported() {
+        BroadcastReceiver receiver = mock(BroadcastReceiver.class);
+        IntentFilter filter = mock(IntentFilter.class);
+        Handler handler = mock(Handler.class);
+
+        mBroadcastReceiverProxy.registerReceiverNotExported(receiver, filter, handler);
+        verify(mContext).registerReceiver(eq(receiver), eq(filter), eq((String) null), eq(handler),
+                eq(Context.RECEIVER_NOT_EXPORTED));
+        // The only registration, so it isn't also exported.
+        verify(mContext).registerReceiver(any(), any(), any(), any(), anyInt());
+    }
+
+    @Test
+    @SmallTest
     public void testRegisterAndUnregisterReceiver() {
         BroadcastReceiver receiver = mock(BroadcastReceiver.class);
         IntentFilter filter = mock(IntentFilter.class);

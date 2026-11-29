@@ -365,6 +365,13 @@ public class TimerAgent implements TimerInterface {
         // Remove the timer from the id management pool
         int requestCode = removeActiveTimer(tid);
 
+        // A native timer is in the pool from startNativeTimer() until it is stopped or expires.
+        // An expiry for a tid that isn't there is late or stale, so native gets nothing.
+        if (requestCode == MapIntLong.INVALID_KEY) {
+            logi(this, "expiredNative - not active; tid=" + tid);
+            return;
+        }
+
         stopImsAlarm(tid, requestCode, true);
 
         boolean isLongTimer = checkAndRemoveLongTimer(tid);
@@ -453,7 +460,7 @@ public class TimerAgent implements TimerInterface {
             filter.addAction(ACTION_ALARM_TIMER);
 
             AppContext.getInstance().getBroadcastReceiverProxy()
-                    .registerReceiver(this, filter, mTimerHandler);
+                    .registerReceiverNotExported(this, filter, mTimerHandler);
         }
 
         public void unregister() {
